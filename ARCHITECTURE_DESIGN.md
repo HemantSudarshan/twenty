@@ -2,6 +2,73 @@
 
 This document outlines the architecture of the Twenty project and details how its enterprise-grade foundation can be customized to build your AI-based Lead Generation and Management Platform.
 
+## Platform Flow Diagram
+
+```mermaid
+graph TD
+    %% Main System Definition
+    subgraph MainSystem [MAIN CENTRAL SYSTEM / ADMIN PLATFORM]
+        direction TB
+        subgraph TechStack [Tech Stack]
+            direction LR
+            NestJS[NestJS Backend]
+            GraphQL[GraphQL / REST]
+            Postgres[(PostgreSQL)]
+            Redis[(Redis / BullMQ)]
+            React[React / Vite / Jotai]
+            Nx[Nx Monorepo]
+        end
+        subgraph Components [Core Components]
+            direction LR
+            API[API Layer / Webhooks]
+            RBAC[Role-Based Access Control]
+            DataModel[Dynamic Data Model / Custom Objects]
+            Workflows[Workflows & Automation Engine]
+        end
+        TechStack --> Components
+    end
+
+    %% Entities
+    subgraph AzureRAG [ENTITY 1: Azure Audio/Text RAG Layer]
+        direction TB
+        AzureTech[Tech: Azure Cognitive Services, OpenAI, Functions]
+        AzureObj[Objects: Audio RAG, Text RAG, Call Logs, Raw Leads]
+    end
+
+    subgraph Handoff [ENTITY 2: Handoff Interface]
+        direction TB
+        HandoffTech[Tech: WebSockets, GraphQL Subscriptions, React Widgets]
+        HandoffObj[Objects: HandoffRequest, Chat Session, Notifications]
+    end
+
+    subgraph AgentDashboard [ENTITY 3: Personalized Agent Dashboard]
+        direction TB
+        DashTech[Tech: React, Twenty Views, Role-level Row Security]
+        DashObj[Objects: Assigned Leads, Custom Views, Insurance Policies]
+    end
+
+    %% Flow/Connections
+    AzureRAG -- "1. Captures Lead Data / Call Logs (REST/GraphQL POST)" --> API
+    AzureRAG -- "2. Emergency Handoff Trigger (Webhook)" --> API
+
+    API -- "3. Publishes Real-time Event via Redis" --> Handoff
+    Handoff -- "4. Connects human agent to Lead (Chat/Call)" --> AgentDashboard
+
+    Components -- "5. Admins configure Workflows & Assignment" --> DataModel
+    DataModel -- "6. Serves strictly filtered data based on State/Insurance Type" --> AgentDashboard
+
+    %% Styling
+    classDef main fill:#1e3a8a,stroke:#3b82f6,stroke-width:2px,color:#fff;
+    classDef edge fill:#065f46,stroke:#10b981,stroke-width:2px,color:#fff;
+    classDef bridge fill:#7c2d12,stroke:#f97316,stroke-width:2px,color:#fff;
+    classDef user fill:#4c1d95,stroke:#8b5cf6,stroke-width:2px,color:#fff;
+
+    class MainSystem main;
+    class AzureRAG edge;
+    class Handoff bridge;
+    class AgentDashboard user;
+```
+
 ## 1. The Foundation: Twenty Architecture Overview
 
 Twenty is a modern, open-source CRM built with scaling, robustness, and customizability in mind. It uses a scalable monorepo structure managed by Nx.
